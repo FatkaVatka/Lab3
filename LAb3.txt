@@ -1,0 +1,42 @@
+
+-- 1. Нарушение ссылочной целостности
+ALTER TABLE work_schedules
+DROP CONSTRAINT work_schedules_department_id_fkey;
+
+INSERT INTO work_schedules (schedule_id, department_id, work_day, open_time, close_time)
+VALUES (999, 999999, 'Понедельник', '09:00:00', '18:00:00');
+
+-- 2. LEFT JOIN:
+SELECT
+d.department_id, d.department_name, d.office_id,
+ws.schedule_id, ws.work_day, ws.open_time, ws.close_time
+FROM departments d
+LEFT JOIN work_schedules ws ON ws.department_id = d.department_id
+ORDER BY d.department_id, ws.schedule_id;
+
+-- 3. RIGHT JOIN: 
+SELECT
+d.department_id, d.department_name, d.office_id,
+ws.schedule_id, ws.work_day, ws.open_time, ws.close_time
+FROM departments d
+RIGHT JOIN work_schedules ws ON ws.department_id = d.department_id
+ORDER BY ws.schedule_id;
+
+-- 4. Выявление нарушения ссылочной целостности
+SELECT ws.*
+FROM work_schedules ws
+LEFT JOIN departments d ON ws.department_id = d.department_id
+WHERE d.department_id IS NULL;
+
+-- 5. Восстановление ссылочной целостности(удаление записей)
+DELETE FROM work_schedules WHERE schedule_id = 999;
+DELETE FROM departments WHERE department_id = 999;
+
+--(Восстановление FK )
+ALTER TABLE work_schedules
+ADD CONSTRAINT work_schedules_department_id_fkey
+FOREIGN KEY (department_id) REFERENCES departments(department_id);
+
+ALTER TABLE departments
+ADD CONSTRAINT departments_office_id_fkey
+FOREIGN KEY (office_id) REFERENCES post_offices(office_id);
